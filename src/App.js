@@ -3,17 +3,17 @@ import './App.css';
 import Main from './components/main';
 
 function App() {
-  const hello = () =>{
-    console.log('hello')
-  }
+
   //declaration of states 
-  const [city,setCity]=useState("India")
+  const [city,setCity]=useState("Mumbai")
+  const [enterCity,setEnterCity] = useState("Mumbai")
   const [tmp,setTmp]=useState([])
   
   const [bkcolor,setBkcolor]=useState("linear-gradient(130deg,#ffffff,#ffffff)")
 
   //fetching data form api
-  const fetchData = () => {
+  const fetchData = (city) => {
+    console.log("fetching data")
     fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&APPID=6930891197bfc4266ba6b989393f57be`)
       .then(response => {
         return response.json()
@@ -32,24 +32,27 @@ function App() {
         else if (data.list[0].main.temp<10){
             setBkcolor("linear-gradient(130deg,#004f92,#008dc0)")
           }
-      })  
+      console.log('checking',data)
+    })  
   }
-
+  
   //handling search request
   const handleSubmit = (e) => {
+    setCity(enterCity);
     e.preventDefault();
-    fetchData();
+    console.log("submitted")
+    fetchData(enterCity);
   }
   useEffect(() => {
 
-    fetchData()    
+    fetchData(enterCity)    
   }, [])
   
   return (
     <div className="App " style={{background:bkcolor,color:"whitesmoke"}}>
       <form className='Form col-12 col-md-4 pt-5 '>
         <div className='row justify-content-center'>
-          <input type="text" className="form-input col-7 mt-3 p-2"value={city} onChange={(e)=>setCity(e.target.value)}/>
+          <input type="text" className="form-input col-7 mt-3 p-2"value={enterCity} onChange={(e)=>setEnterCity(e.target.value)}/>
           <button type="submit" className="btn-secondary search-btn col-6 mt-1" onClick={handleSubmit}>search</button>
         </div>
         
