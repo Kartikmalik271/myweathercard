@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import './graphs.css';
@@ -25,8 +25,18 @@ const Graphs = (props) => {
       });
     });
   }
-  useEffect(() => {
-     setPosition([props.data.lat, props.data.lon]);
+ function RecenterOnChange({ position }) {
+  const map = useMap()
+  React.useEffect(() => {
+    if (!position) return
+    // use flyTo or setView/panTo to move the viewport (not just marker)
+    map.flyTo(position, map.getZoom(), { duration: 0.7 })
+  }, [position, map])
+  return null
+}
+
+useEffect(() => {
+  setPosition([props.data.lat, props.data.lon]);
   }, [props.data]);
 
 
@@ -41,6 +51,7 @@ const Graphs = (props) => {
 
         <Marker position={position} icon={customIcon}>
           <Popup>Your highlighted location!</Popup>
+          <RecenterOnChange position={position} />
         </Marker>
       </MapContainer>
     </div>
